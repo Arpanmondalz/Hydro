@@ -51,6 +51,7 @@ import android.view.HapticFeedbackConstants
 import androidx.compose.ui.platform.LocalView
 import androidx.compose.foundation.Canvas
 import androidx.compose.ui.geometry.Offset
+import androidx.glance.appwidget.updateAll
 
 val HydroBlue = Color(0xFF2196F3)
 
@@ -357,14 +358,17 @@ fun HydroScreen(navController: androidx.navigation.NavController) {
     )
 
     // Schedule notification whenever balance changes
-    // Schedule notification whenever balance changes (debounced)
     val scope = rememberCoroutineScope()
     LaunchedEffect(currentBalance) {
         prefs.edit()
             .putFloat("balance", currentBalance.toFloat())
             .putLong("last_time", lastUpdate)
-            .apply()
+            .commit()
         debounceNotification(scope, context, criticalTime)
+
+        // OLD: HydroWidget().updateAll(context)
+        // NEW: pushes data into Glance state, then re-renders
+        HydroWidget.refreshAll(context)
     }
 
     fun addWater(amount: Int) {
